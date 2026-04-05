@@ -9,9 +9,12 @@ import SwiftUI
 
 @main
 struct MemeCreatorApp: App {
+    private var fetcher = PandaCollectionFetcher()
+    
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(fetcher)
         }
     }
 }
