@@ -17,30 +17,86 @@ struct MemeCreator: View {
     @FocusState private var isFocused: Bool
     
     var body: some View {
-        VStack {
-            Spacer()
-            
-            LoadableImage(imageMetadata: fetcher.currentPanda)
-                .overlay(alignment: .bottom) {
-                    TextField(
-                        "Meme Text",
-                        text: $memeText,
-                        prompt: Text("")
-                    )
-                    .focused($isFocused)
-                    .font(.system(size: textSize, weight: .heavy))
-                    .shadow(radius: 10)
-                    .foregroundStyle(textColor)
-                    .border(.white, width: 5)
-                    .padding()
-                    .multilineTextAlignment(.center)
+        NavigationStack {
+            VStack {
+                Spacer()
+                
+                LoadableImage(imageMetadata: fetcher.currentPanda)
+                    .overlay(alignment: .bottom) {
+                        TextField(
+                            "Meme Text",
+                            text: $memeText,
+                            prompt: Text("")
+                        )
+                        .focused($isFocused)
+                        .font(.system(size: textSize, weight: .heavy))
+                        .shadow(radius: 10)
+                        .foregroundStyle(textColor)
+                        .padding()
+                        .multilineTextAlignment(.center)
+                    }
+                    .frame(minHeight: 150)
+                
+                Spacer()
+                
+                if !memeText.isEmpty {
+                    VStack {
+                        HStack {
+                            Text("Font Size")
+                                .fontWeight(.semibold)
+                            Slider(value: $textSize, in: 20...140)
+                        }
+                        
+                        HStack {
+                            Text("Font Color")
+                                .fontWeight(.semibold)
+                            ColorPicker("Font Color", selection: $textColor)
+                                .labelsHidden()
+                                .frame(width: 124, height: 23, alignment: .leading)
+                            Spacer()
+                        }
+                    }
+                    .padding(.vertical)
+                    .frame(maxWidth: 325)
                 }
-                .frame(minHeight: 150)
-            
-            Spacer()
-        }
-        .task {
-            try? await fetcher.fetchData()
+                
+                HStack {
+                    Button {
+                        if let randomImage = fetcher.imageData.sample.randomElement() {
+                            fetcher.currentPanda = randomImage
+                        }
+                    } label: {
+                        VStack {
+                            Image(systemName: "photo.on.rectangle.angled")
+                                .font(.largeTitle)
+                                .padding(.bottom, 4)
+                            Text("Shuffle Photo")
+                        }
+                        .frame(maxWidth: 180, maxHeight: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    
+                    Button {
+                        isFocused = true
+                    } label: {
+                        VStack {
+                            Image(systemName: "textformat")
+                                .font(.largeTitle)
+                                .padding(.bottom, 4)
+                            Text("Add Text")
+                        }
+                        .frame(maxWidth: 180, maxHeight: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                }
+            }
+            .padding()
+            .navigationTitle("Meme Creator")
+            .task {
+                try? await fetcher.fetchData()
+            }
         }
     }
 }

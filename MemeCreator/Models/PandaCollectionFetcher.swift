@@ -26,7 +26,11 @@ class PandaCollectionFetcher {
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw FetchError.badRequest }
         
         Task { @MainActor in
-            imageData = try JSONDecoder().decode(PandaCollection.self, from: data)
+            do {
+                imageData = try JSONDecoder().decode(PandaCollection.self, from: data)
+            } catch {
+                throw FetchError.badJSON
+            }
         }
     }
 }
